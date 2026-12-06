@@ -10,6 +10,8 @@ export interface CarResponseDto {
   type: CarType;
   dailyFee: number;
   inventory: number;
+  /** Path on the API, e.g. /images/{key}.png; null when the car has no image */
+  imageUrl: string | null;
 }
 
 /** CarRequestDto — all fields required */

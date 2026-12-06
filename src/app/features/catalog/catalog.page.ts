@@ -184,8 +184,8 @@ const PRICE_STEP = 10;
           </ui-empty-state>
         } @else {
           <div class="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-            @for (car of results(); track car.id) {
-              <ui-car-card [car]="car" />
+            @for (car of results(); track car.id; let i = $index) {
+              <ui-car-card [car]="car" [eager]="i < 3" />
             }
           </div>
         }

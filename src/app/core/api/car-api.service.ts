@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpEvent, HttpEventType } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map, shareReplay, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -43,6 +43,19 @@ export class CarApiService {
     return this.http
       .patch<CarResponseDto>(`${this.base}/${id}`, dto)
       .pipe(tap(() => this.cache.delete(id)));
+  }
+
+  /** Multipart upload; emits progress events, then the updated car. */
+  uploadImage(id: number, file: File): Observable<HttpEvent<CarResponseDto>> {
+    const body = new FormData();
+    body.append('file', file);
+    return this.http
+      .post<CarResponseDto>(`${this.base}/${id}/image`, body, { reportProgress: true, observe: 'events' })
+      .pipe(tap((e) => e.type === HttpEventType.Response && this.cache.delete(id)));
+  }
+
+  deleteImage(id: number) {
+    return this.http.delete<CarResponseDto>(`${this.base}/${id}/image`).pipe(tap(() => this.cache.delete(id)));
   }
 
   delete(id: number) {

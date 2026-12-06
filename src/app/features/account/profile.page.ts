@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, effect, inject, signal, untracked } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { UserApiService } from '../../core/api/user-api.service';
@@ -131,7 +131,7 @@ export class ProfilePage {
     // Fill the form whenever the profile (re)loads.
     effect(() => {
       const u = this.users.user();
-      if (u) this.resetDetails();
+      if (u) untracked(() => this.resetDetails());
     });
     this.details.valueChanges.subscribe(() => {
       const u = this.users.user();

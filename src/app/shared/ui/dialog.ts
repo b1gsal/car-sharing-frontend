@@ -18,7 +18,7 @@ import {
   template: `
     <dialog
       #dlg
-      class="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-media border border-line-strong bg-carbon p-0 text-chalk shadow-[0_40px_80px_-20px_rgb(0_0_0/0.8)] backdrop:bg-black/70 backdrop:backdrop-blur-sm open:animate-rise"
+      class="m-auto max-h-[calc(100dvh-2rem)] w-[min(32rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-media border border-line-strong bg-carbon p-0 text-chalk shadow-[0_40px_80px_-20px_rgb(0_0_0/0.8)] backdrop:bg-black/70 backdrop:backdrop-blur-sm open:animate-rise"
       [attr.aria-labelledby]="'dlg-title'"
       (close)="open.set(false)"
       (click)="onBackdrop($event)"

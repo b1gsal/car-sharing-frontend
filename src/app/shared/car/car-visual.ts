@@ -1,36 +1,41 @@
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, input, signal } from '@angular/core';
 import { CarResponseDto } from '../../core/models';
-import { carPhoto } from './car-photos';
+import { resolveImageUrl } from './car-image';
 import { SILHOUETTES } from './car-silhouettes';
 
 let nextId = 0;
 
+export type CarVisualCar = Pick<CarResponseDto, 'brand' | 'model' | 'type'> & { imageUrl?: string | null };
+
 /**
- * The car "plate": a mapped photo when one exists, otherwise a studio-lit side profile
- * of the car's type. Fills its container; give the host an aspect ratio.
+ * The car "plate": the car's uploaded image (or a local preview) on a studio gradient with a soft
+ * shadow, or a side profile of its body type when there is no image. Every image sits in the same
+ * box with object-fit: contain, so cars read at the same size whatever the photo's proportions.
+ * Fills its container; give the host an aspect ratio.
  */
 @Component({
   selector: 'ui-car-visual',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'relative block overflow-hidden bg-carbon' },
   template: `
-    @if (photo(); as src) {
+    <div
+      class="absolute inset-0"
+      style="background:
+        radial-gradient(110% 75% at 50% 0%, rgb(236 234 230 / 0.1), transparent 62%),
+        linear-gradient(to bottom, transparent 58%, rgb(0 0 0 / 0.32) 72%, rgb(0 0 0 / 0.12) 100%)"
+      aria-hidden="true"
+    ></div>
+    @if (src(); as url) {
       <img
-        [src]="src"
+        [src]="url"
         [alt]="car().brand + ' ' + car().model"
-        class="absolute inset-0 size-full object-cover transition-transform duration-700 ease-drive group-hover:scale-[1.03]"
+        class="absolute object-contain object-bottom transition-transform duration-700 ease-drive group-hover:scale-[1.03] [filter:drop-shadow(0_22px_18px_rgb(0_0_0/0.55))_drop-shadow(0_6px_6px_rgb(0_0_0/0.35))]"
+        [class]="box()"
         [attr.loading]="eager() ? 'eager' : 'lazy'"
         decoding="async"
         (error)="failed.set(true)"
       />
     } @else {
-      <div
-        class="absolute inset-0"
-        style="background:
-          radial-gradient(110% 75% at 50% 0%, rgb(236 234 230 / 0.1), transparent 62%),
-          linear-gradient(to bottom, transparent 58%, rgb(0 0 0 / 0.32) 72%, rgb(0 0 0 / 0.12) 100%)"
-        aria-hidden="true"
-      ></div>
       <svg
         viewBox="0 0 400 160"
         class="absolute transition-transform duration-700 ease-drive group-hover:-translate-x-1.5"
@@ -62,14 +67,34 @@ let nextId = 0;
   `,
 })
 export class CarVisual {
-  protected readonly gid = `car-body-${nextId++}`;
-  readonly car = input.required<Pick<CarResponseDto, 'brand' | 'model' | 'type'>>();
+  readonly car = input.required<CarVisualCar>();
+  /** A local preview (object URL) that takes precedence over the car's stored image. */
+  readonly previewSrc = input<string | null>(null);
   readonly eager = input(false);
-  /** 'hero' keeps the silhouette proportionate inside wide plates. */
+  /** 'hero' keeps the car proportionate inside wide plates. */
   readonly framing = input<'card' | 'hero'>('card');
 
   protected readonly failed = signal(false);
   protected readonly wheels = [95, 305];
-  protected readonly photo = computed(() => (this.failed() ? null : carPhoto(this.car())));
+  protected readonly gid = `car-body-${nextId++}`;
   protected readonly shape = computed(() => SILHOUETTES[this.car().type]);
+  protected readonly src = computed(() =>
+    this.failed() ? null : (this.previewSrc() ?? resolveImageUrl(this.car().imageUrl)),
+  );
+  /** One box per framing, so every car photo lands at the same visual size. */
+  protected readonly box = computed(() =>
+    this.framing() === 'hero'
+      ? 'inset-x-[8%] top-[8%] bottom-[9%] w-[84%] h-[83%] sm:inset-x-[20%] sm:w-[60%]'
+      : 'inset-x-[7%] top-[12%] bottom-[11%] w-[86%] h-[77%]',
+  );
+
+  constructor() {
+    // A new image (or preview) gets a fresh chance to load.
+    effect(() => {
+      this.previewSrc();
+      this.car().imageUrl;
+      this.failed.set(false);
+    });
+  }
 }
+

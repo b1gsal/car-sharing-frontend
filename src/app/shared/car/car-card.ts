@@ -18,6 +18,7 @@ import { CarVisual } from './car-visual';
     >
       <ui-car-visual
         [car]="car()"
+        [eager]="eager()"
         class="aspect-[16/10] rounded-media border border-line transition-colors duration-300 ease-drive group-hover:border-line-strong"
       />
       <div class="mt-5 flex items-start justify-between gap-4">
@@ -43,6 +44,8 @@ import { CarVisual } from './car-visual';
 })
 export class CarCard {
   readonly car = input.required<CarResponseDto>();
+  /** Above-the-fold cards load eagerly so their image isn't a lazy LCP element. */
+  readonly eager = input(false);
 }
 
 /** Same footprint as CarCard so the grid doesn't jump when data lands. */

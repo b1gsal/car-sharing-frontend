@@ -6,11 +6,12 @@ import { ApiError, CarResponseDto, toApiError } from '../../core/models';
 import { CarTypePipe } from '../../shared/pipes/car-type.pipe';
 import { UsdPipe } from '../../shared/pipes/usd.pipe';
 import { Button, Dialog, EmptyState, ErrorBanner, Skeleton, ToastService } from '../../shared/ui';
+import { CarVisual } from '../../shared/car/car-visual';
 import { CarFormDialog } from './car-form-dialog';
 
 @Component({
   selector: 'app-manage-cars-page',
-  imports: [RouterLink, CarTypePipe, UsdPipe, Button, Dialog, EmptyState, ErrorBanner, Skeleton, CarFormDialog],
+  imports: [RouterLink, CarTypePipe, UsdPipe, Button, Dialog, EmptyState, ErrorBanner, Skeleton, CarFormDialog, CarVisual],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="flex flex-wrap items-center justify-between gap-4">
@@ -52,8 +53,11 @@ import { CarFormDialog } from './car-form-dialog';
           <tbody>
             @for (c of list(); track c.id) {
               <tr class="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 border-b border-line py-5 md:table-row md:py-0">
-                <td class="md:py-5 md:pr-6">
-                  <a class="font-semibold hover:underline" [routerLink]="['/cars', c.id]">{{ c.brand }} {{ c.model }}</a>
+                <td class="md:py-4 md:pr-6">
+                  <a class="flex items-center gap-4 font-semibold hover:underline" [routerLink]="['/cars', c.id]">
+                    <ui-car-visual [car]="c" class="hidden aspect-[16/10] w-20 shrink-0 rounded-control border border-line sm:block" />
+                    {{ c.brand }} {{ c.model }}
+                  </a>
                 </td>
                 <td class="col-start-1 text-sm text-fog md:py-5 md:pr-6 md:text-base md:text-chalk/90">{{ c.type | carType }}</td>
                 <td class="col-start-2 row-start-1 text-right tabular-nums md:py-5 md:pr-6">{{ c.dailyFee | usd }}</td>
@@ -73,7 +77,7 @@ import { CarFormDialog } from './car-form-dialog';
       }
     </div>
 
-    <app-car-form-dialog [open]="formOpen()" [car]="editing()" (saved)="onSaved($event)" (closed)="formOpen.set(false)" />
+    <app-car-form-dialog [open]="formOpen()" [car]="editing()" (saved)="onSaved($event)" (closed)="formOpen.set(false); cars.reload()" />
 
     <ui-dialog
       [title]="'Delete the ' + (toDelete()?.brand ?? '') + ' ' + (toDelete()?.model ?? '') + '?'"
