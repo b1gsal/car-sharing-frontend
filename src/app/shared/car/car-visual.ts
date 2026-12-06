@@ -86,7 +86,7 @@ export class CarVisual {
   /** One box per framing, so every car, photo or profile, lands at the same size and baseline. */
   protected readonly box = computed(() =>
     this.framing() === 'hero'
-      ? 'inset-x-[8%] top-[8%] bottom-[10%] sm:inset-x-[20%]'
+      ? 'inset-x-[8%] top-[8%] bottom-[10%] sm:inset-x-[20%] xl:inset-x-[22%] xl:top-[5%] xl:bottom-[9%]'
       : 'inset-x-[7%] top-[12%] bottom-[12%]',
   );
   /** The floor's baseline as a share of the plate's height, matching the box's bottom edge. */

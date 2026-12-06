@@ -30,8 +30,8 @@ interface Step {
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <!-- Hero -->
-    <section class="page-max page-x pt-12 md:pt-20">
+    <!-- Hero: headline, then the featured car; at xl its name sits top-left on the plate, price and Reserve bottom-right -->
+    <section class="page-max page-x pt-12 md:pt-16 lg:pt-10">
       <div class="grid gap-10 lg:grid-cols-12 lg:items-end">
         <h1 class="animate-rise text-display lg:col-span-7">Drive it today.</h1>
         <div class="animate-rise [animation-delay:120ms] lg:col-span-5 lg:pb-2">
@@ -46,44 +46,49 @@ interface Step {
         </div>
       </div>
 
-      <div class="mt-12 md:mt-16">
+      <div class="mt-10 md:mt-12 lg:mt-10">
         @if (cars.isLoading()) {
-          <ui-skeleton class="aspect-[4/3] !rounded-media sm:aspect-[5/2]" />
-          <!-- Mirrors the loaded row's box so anchor scrolling doesn't shift when data lands -->
-          <div class="mt-6 flex flex-col gap-6 border-b border-line pb-10 sm:flex-row sm:items-end sm:justify-between">
+          <ui-skeleton class="aspect-[4/3] !rounded-media sm:aspect-[5/2] xl:aspect-[12/5]" />
+          <!-- Mirrors the loaded row's box (below xl) so anchor scrolling doesn't shift when data lands -->
+          <div class="mt-5 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between xl:hidden">
             <div>
               <ui-skeleton class="my-1 h-[1.1rem] w-40" />
-              <ui-skeleton class="mt-2 h-[1.4rem] w-64 sm:h-[1.7rem] lg:h-[2.05rem]" />
+              <ui-skeleton class="mt-2 h-[1.4rem] w-64 sm:h-[1.7rem]" />
             </div>
             <div class="flex items-center gap-6">
-              <ui-skeleton class="h-[2.95rem] w-24 lg:h-[3.3rem]" />
+              <ui-skeleton class="h-[2.95rem] w-24" />
               <ui-skeleton class="h-11 w-28" />
             </div>
           </div>
         } @else if (featured(); as car) {
-          <a
-            [routerLink]="['/cars', car.id]"
-            class="group block rounded-media focus-visible:outline-offset-4"
-            [attr.aria-label]="'Reserve the ' + car.brand + ' ' + car.model"
-          >
-            <ui-car-visual
-              [car]="car"
-              [eager]="true"
-              framing="hero"
-              class="aspect-[4/3] animate-[rise_1.1s_var(--ease-drive)_240ms_both] rounded-media border border-line sm:aspect-[5/2]"
-            />
-          </a>
-          <div class="mt-6 flex flex-col gap-6 border-b border-line pb-10 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p class="text-fog">Available today, {{ car.type | carType }}</p>
-              <p class="mt-1 font-display text-title">{{ car.brand }} {{ car.model }}</p>
-            </div>
-            <div class="flex items-center gap-6">
-              <p class="sm:text-right">
-                <span class="font-display text-title text-signal">{{ car.dailyFee | usd }}</span>
-                <span class="block text-sm text-fog">per day</span>
-              </p>
-              <a uiButton [routerLink]="['/cars', car.id]">Reserve</a>
+          <div class="relative animate-[rise_1.1s_var(--ease-drive)_240ms_both]">
+            <a
+              [routerLink]="['/cars', car.id]"
+              class="group block rounded-media focus-visible:outline-offset-4"
+              [attr.aria-label]="'Reserve the ' + car.brand + ' ' + car.model"
+            >
+              <ui-car-visual
+                [car]="car"
+                [eager]="true"
+                framing="hero"
+                class="aspect-[4/3] rounded-media sm:aspect-[5/2] xl:aspect-[12/5]"
+              />
+            </a>
+            <!-- Clicks fall through to the plate link; only Reserve takes its own -->
+            <div
+              class="pointer-events-none mt-5 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between xl:absolute xl:inset-9 xl:mt-0 xl:flex-col xl:items-start"
+            >
+              <div>
+                <p class="text-fog">Available today, {{ car.type | carType }}</p>
+                <p class="mt-1 font-display text-title">{{ car.brand }} {{ car.model }}</p>
+              </div>
+              <div class="flex items-center gap-6 xl:self-end">
+                <p class="sm:text-right">
+                  <span class="font-display text-title text-signal">{{ car.dailyFee | usd }}</span>
+                  <span class="block text-sm text-fog">per day</span>
+                </p>
+                <a uiButton class="pointer-events-auto" [routerLink]="['/cars', car.id]">Reserve</a>
+              </div>
             </div>
           </div>
         }
@@ -91,13 +96,14 @@ interface Step {
     </section>
 
     <!-- How it works -->
-    <section id="how-it-works" class="page-max page-x scroll-mt-24 py-24 md:py-32">
+    <section id="how-it-works" class="page-max page-x scroll-mt-24 py-20 md:py-24">
       <h2 class="max-w-2xl text-headline">Four steps from browsing to driving</h2>
-      <ol class="mt-14 grid gap-px overflow-hidden rounded-media border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+      <ol class="mt-12 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
         @for (step of steps; track step.title; let i = $index) {
-          <li class="flex flex-col bg-asphalt p-7 md:p-8">
-            <span class="font-display text-4xl text-signal tabular-nums" aria-hidden="true">{{ i + 1 }}</span>
-            <h3 class="mt-5 text-xl md:mt-10">{{ step.title }}</h3>
+          <li class="relative border-t border-line pt-6">
+            <span class="absolute -top-px left-0 h-0.5 w-10 bg-signal" aria-hidden="true"></span>
+            <span class="font-display text-sm text-signal tabular-nums" aria-hidden="true">0{{ i + 1 }}</span>
+            <h3 class="mt-3 text-xl">{{ step.title }}</h3>
             <p class="mt-3 text-fog">{{ step.text }}</p>
           </li>
         }
@@ -105,7 +111,7 @@ interface Step {
     </section>
 
     <!-- Available cars -->
-    <section class="page-max page-x pb-24 md:pb-32">
+    <section class="page-max page-x pb-24 md:pb-28">
       <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <h2 class="text-headline">Available now</h2>
         @if (cars.hasValue() && allCars().length > 0) {
