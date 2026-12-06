@@ -1,1 +1,163 @@
-/* You can add global styles to this file, and also import other style files */
+@import '@fontsource-variable/unbounded';
+@import '@fontsource-variable/manrope';
+@import 'tailwindcss';
+
+/* ------------------------------------------------------------------
+   Design tokens
+   asphalt / carbon / gunmetal: surfaces from deepest to raised
+   chalk / fog: primary and secondary text
+   signal: the single accent (indicator amber) — CTAs, prices, focus
+   ------------------------------------------------------------------ */
+@theme {
+  --color-asphalt: #0f1114;
+  --color-carbon: #16191d;
+  --color-gunmetal: #20242a;
+  --color-steel: #2c3138;
+  --color-chalk: #eceae6;
+  --color-fog: #8d939c;
+  --color-signal: #e8a33d;
+  --color-signal-bright: #f2b553;
+  --color-signal-ink: #1a1206;
+  --color-go: #7cc49a;
+  --color-stop: #e8705f;
+  --color-line: rgb(236 234 230 / 0.09);
+  --color-line-strong: rgb(236 234 230 / 0.18);
+
+  --font-display: 'Unbounded Variable', 'Arial Black', sans-serif;
+  --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* Type scale (perfect fourth, 1.333) with fluid display sizes */
+  --text-display: clamp(2.75rem, 1.4rem + 5.6vw, 6.5rem);
+  --text-display--line-height: 0.98;
+  --text-display--letter-spacing: -0.035em;
+  --text-headline: clamp(1.9rem, 1.3rem + 2.4vw, 3.15rem);
+  --text-headline--line-height: 1.05;
+  --text-headline--letter-spacing: -0.025em;
+  --text-title: clamp(1.35rem, 1.15rem + 0.8vw, 1.78rem);
+  --text-title--line-height: 1.15;
+  --text-title--letter-spacing: -0.015em;
+
+  --radius-control: 4px;
+  --radius-media: 8px;
+
+  --ease-drive: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-rise: rise 0.9s var(--ease-drive) both;
+  --animate-fade: fade 0.6s var(--ease-drive) both;
+
+  @keyframes shimmer {
+    from { background-position: 150% 0; }
+    to { background-position: -50% 0; }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-asphalt);
+    color: var(--color-chalk);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-height: 100dvh;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    text-wrap: balance;
+  }
+
+  p { text-wrap: pretty; }
+
+  ::selection {
+    background: var(--color-signal);
+    color: var(--color-signal-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-signal);
+    outline-offset: 3px;
+  }
+
+  input[type='date']::-webkit-calendar-picker-indicator {
+    filter: invert(0.85);
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  /* Form controls share one look so reactive-form elements can opt in with a class */
+  .ui-input {
+    display: block;
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.7rem 0.95rem;
+    border-radius: var(--radius-control);
+    border: 1px solid var(--color-line-strong);
+    background: var(--color-carbon);
+    color: var(--color-chalk);
+    font: inherit;
+    transition: border-color 0.2s var(--ease-drive), background-color 0.2s var(--ease-drive);
+  }
+  .ui-input::placeholder { color: color-mix(in srgb, var(--color-fog) 70%, transparent); }
+  .ui-input:hover { border-color: rgb(236 234 230 / 0.28); }
+  .ui-input:focus { outline: none; border-color: var(--color-signal); background: var(--color-gunmetal); }
+  .ui-input[aria-invalid='true'] { border-color: var(--color-stop); }
+  .ui-input:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  select.ui-input {
+    appearance: none;
+    padding-right: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%238d939c' stroke-width='1.6'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+  }
+
+  .ui-skeleton {
+    border-radius: var(--radius-control);
+    background: linear-gradient(
+      100deg,
+      var(--color-carbon) 30%,
+      var(--color-gunmetal) 50%,
+      var(--color-carbon) 70%
+    );
+    background-size: 200% 100%;
+    animation: var(--animate-shimmer);
+  }
+
+  .ui-link {
+    color: var(--color-chalk);
+    text-decoration: underline;
+    text-decoration-color: var(--color-line-strong);
+    text-underline-offset: 0.25em;
+    transition: text-decoration-color 0.2s var(--ease-drive), color 0.2s var(--ease-drive);
+  }
+  .ui-link:hover { text-decoration-color: var(--color-signal); }
+
+  .page-x { padding-inline: clamp(1.25rem, 4vw, 3.5rem); }
+  .page-max { max-width: 1320px; margin-inline: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
