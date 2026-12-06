@@ -5,7 +5,10 @@ export interface SegmentOption<T> {
   label: string;
 }
 
-/** Small exclusive switch for views like Active / Past. */
+/**
+ * Small exclusive switch for views like Active / Past. It reads as a filter: the chosen option is a
+ * raised fill, with no amber underline, so it doesn't compete with the tab bar above it.
+ */
 @Component({
   selector: 'ui-segmented',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -14,8 +17,8 @@ export interface SegmentOption<T> {
     @for (opt of options(); track opt.value) {
       <button
         type="button"
-        class="h-9 rounded-[3px] px-4 text-sm font-semibold transition-colors duration-200 ease-drive"
-        [class]="opt.value === value() ? 'bg-gunmetal text-chalk shadow-[inset_0_-2px_0_var(--color-signal)]' : 'text-fog hover:text-chalk'"
+        class="h-10 rounded-[3px] px-4 text-sm font-semibold transition-colors duration-200 ease-drive"
+        [class]="opt.value === value() ? 'bg-steel text-chalk' : 'text-fog hover:text-chalk'"
         [attr.aria-pressed]="opt.value === value()"
         (click)="value.set(opt.value)"
       >

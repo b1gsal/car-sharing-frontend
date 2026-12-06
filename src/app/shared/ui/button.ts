@@ -5,8 +5,10 @@ export type ButtonSize = 'sm' | 'md' | 'lg';
 
 const BASE =
   'relative inline-flex items-center justify-center gap-2 rounded-control font-semibold whitespace-nowrap select-none ' +
-  'transition-[background-color,border-color,color,transform] duration-200 ease-drive active:translate-y-px ' +
-  'disabled:opacity-45 disabled:cursor-not-allowed disabled:active:translate-y-0';
+  'transition-[background-color,border-color,color,transform] duration-200 ease-drive ' +
+  // Steps up on hover, presses back down on click; still under reduced motion
+  'hover:-translate-y-px active:translate-y-0 motion-reduce:hover:translate-y-0 ' +
+  'disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:translate-y-0';
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary:
