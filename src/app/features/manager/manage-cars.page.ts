@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { CarApiService } from '../../core/api/car-api.service';
-import { CarResponseDto, toApiError } from '../../core/models';
+import { ApiError, CarResponseDto, toApiError } from '../../core/models';
 import { CarTypePipe } from '../../shared/pipes/car-type.pipe';
 import { UsdPipe } from '../../shared/pipes/usd.pipe';
 import { Button, Dialog, EmptyState, ErrorBanner, Skeleton, ToastService } from '../../shared/ui';
@@ -62,7 +62,7 @@ import { CarFormDialog } from './car-form-dialog';
                 </td>
                 <td class="col-span-2 flex gap-2 pt-3 md:table-cell md:w-48 md:py-5 md:pt-5 md:text-right">
                   <button uiButton variant="secondary" size="sm" type="button" (click)="openForm(c)">Edit</button>
-                  <button uiButton variant="ghost" size="sm" type="button" class="text-stop hover:!bg-stop/10" (click)="toDelete.set(c)">
+                  <button uiButton variant="ghost" size="sm" type="button" class="text-stop hover:!bg-stop/10" (click)="deleteError.set(null); toDelete.set(c)">
                     Delete
                   </button>
                 </td>
@@ -78,12 +78,19 @@ import { CarFormDialog } from './car-form-dialog';
     <ui-dialog
       [title]="'Delete the ' + (toDelete()?.brand ?? '') + ' ' + (toDelete()?.model ?? '') + '?'"
       [open]="!!toDelete()"
-      (openChange)="!$event && toDelete.set(null)"
+      (openChange)="!$event && closeDelete()"
     >
       <p>Customers will no longer see this car. Past rentals and payments keep their records.</p>
+      @if (deleteError(); as e) {
+        <ui-error-banner class="mt-5 block text-chalk" [title]="e.status === 409 ? 'This car is still out' : 'Couldn’t delete this car'" [error]="e" />
+      }
       <ng-container dialog-actions>
-        <button uiButton variant="ghost" type="button" (click)="toDelete.set(null)">Keep car</button>
-        <button uiButton variant="danger" type="button" [loading]="deleting()" (click)="doDelete()">Delete car</button>
+        <button uiButton variant="ghost" type="button" (click)="closeDelete()">
+          {{ deleteError()?.status === 409 ? 'Close' : 'Keep car' }}
+        </button>
+        @if (deleteError()?.status !== 409) {
+          <button uiButton variant="danger" type="button" [loading]="deleting()" (click)="doDelete()">Delete car</button>
+        }
       </ng-container>
     </ui-dialog>
   `,
@@ -100,6 +107,8 @@ export class ManageCarsPage {
   protected readonly editing = signal<CarResponseDto | null>(null);
   protected readonly toDelete = signal<CarResponseDto | null>(null);
   protected readonly deleting = signal(false);
+  /** Shown inside the delete dialog, e.g. 409 when the car still has an active rental. */
+  protected readonly deleteError = signal<ApiError | null>(null);
 
   protected openForm(car: CarResponseDto | null) {
     this.editing.set(car);
@@ -120,15 +129,19 @@ export class ManageCarsPage {
     this.api.delete(car.id).subscribe({
       next: () => {
         this.deleting.set(false);
-        this.toDelete.set(null);
+        this.closeDelete();
         this.toast.success(`${car.brand} ${car.model} deleted.`);
         this.cars.reload();
       },
       error: (e) => {
         this.deleting.set(false);
-        this.toDelete.set(null);
-        this.toast.error(toApiError(e)!.message);
+        this.deleteError.set(toApiError(e));
       },
     });
+  }
+
+  protected closeDelete() {
+    this.toDelete.set(null);
+    this.deleteError.set(null);
   }
 }
