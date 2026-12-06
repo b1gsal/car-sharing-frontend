@@ -41,12 +41,17 @@ const PRICE_STEP = 10;
       <!-- Filters -->
       <section aria-label="Filters" class="mt-12 border-y border-line py-5 md:mt-16">
         <div class="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
-          <div class="-mx-5 overflow-x-auto px-5 lg:mx-0 lg:overflow-visible lg:px-0" role="group" aria-label="Body type">
-            <div class="flex w-max gap-2">
+          <!-- Scrolls sideways on small screens: the right edge fades to show there's more, chips snap whole -->
+          <div
+            class="-mx-5 snap-x snap-mandatory scroll-px-5 overflow-x-auto px-5 [mask-image:linear-gradient(to_right,#000_80%,transparent)] [scrollbar-width:none] lg:mx-0 lg:overflow-visible lg:px-0 lg:[mask-image:none]"
+            role="group"
+            aria-label="Body type"
+          >
+            <div class="flex w-max gap-2 pr-12 lg:pr-0">
               @for (opt of typeOptions; track opt.label) {
                 <button
                   type="button"
-                  class="h-10 rounded-full border px-4 text-sm font-semibold transition-colors duration-200 ease-drive"
+                  class="h-10 snap-start rounded-full border px-4 text-sm font-semibold transition-colors duration-200 ease-drive"
                   [class]="
                     selectedType() === opt.value
                       ? 'border-chalk bg-chalk text-asphalt'
@@ -166,7 +171,7 @@ const PRICE_STEP = 10;
 
       <div class="mt-6">
         @if (cars.isLoading()) {
-          <div class="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+          <div class="grid gap-x-8 gap-y-10 sm:grid-cols-2 sm:gap-y-14 lg:grid-cols-3">
             @for (i of placeholders; track i) {
               <ui-car-card-skeleton />
             }
@@ -183,7 +188,7 @@ const PRICE_STEP = 10;
             <button uiButton variant="secondary" type="button" (click)="clear()">Clear filters</button>
           </ui-empty-state>
         } @else {
-          <div class="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+          <div class="grid gap-x-8 gap-y-10 sm:grid-cols-2 sm:gap-y-14 lg:grid-cols-3">
             @for (car of results(); track car.id; let i = $index) {
               <ui-car-card [car]="car" [eager]="i < 3" />
             }

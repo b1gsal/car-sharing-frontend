@@ -126,7 +126,7 @@ interface Step {
 
       <div class="mt-12">
         @if (cars.isLoading()) {
-          <div class="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+          <div class="grid gap-x-8 gap-y-10 sm:grid-cols-2 sm:gap-y-14 lg:grid-cols-3">
             @for (i of placeholders; track i) {
               <ui-car-card-skeleton />
             }
@@ -146,7 +146,7 @@ interface Step {
             <a uiButton variant="secondary" routerLink="/cars">View the fleet</a>
           </ui-empty-state>
         } @else {
-          <div class="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+          <div class="grid gap-x-8 gap-y-10 sm:grid-cols-2 sm:gap-y-14 lg:grid-cols-3">
             @for (car of available(); track car.id; let i = $index) {
               <ui-car-card [car]="car" [eager]="i < 3" />
             }
