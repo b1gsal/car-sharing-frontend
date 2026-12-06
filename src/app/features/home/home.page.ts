@@ -30,8 +30,13 @@ interface Step {
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <!-- Hero: headline, then the featured car; at xl its name sits top-left on the plate, price and Reserve bottom-right -->
-    <section class="page-max page-x pt-12 md:pt-16 lg:pt-10">
+    <!--
+      Hero: headline, then the featured car; at xl its name sits top-left on the plate, price and Reserve
+      bottom-right. From xl the hero is one viewport tall (less the 5rem header) and the plate takes what the
+      headline leaves, so car, name, price and Reserve stay in the first screen on short laptop and projector
+      screens too.
+    -->
+    <section class="page-max page-x pt-12 md:pt-16 lg:pt-10 xl:flex xl:min-h-[calc(100svh-5rem)] xl:flex-col xl:pb-8">
       <div class="grid gap-10 lg:grid-cols-12 lg:items-end">
         <h1 class="animate-rise text-display lg:col-span-7">Drive it today.</h1>
         <div class="animate-rise [animation-delay:120ms] lg:col-span-5 lg:pb-2">
@@ -46,9 +51,9 @@ interface Step {
         </div>
       </div>
 
-      <div class="mt-10 md:mt-12 lg:mt-10">
+      <div class="mt-10 md:mt-12 lg:mt-10 xl:flex xl:flex-1 xl:flex-col">
         @if (cars.isLoading()) {
-          <ui-skeleton class="aspect-[4/3] !rounded-media sm:aspect-[5/2] xl:aspect-[12/5]" />
+          <ui-skeleton class="aspect-[4/3] !rounded-media sm:aspect-[5/2] xl:aspect-auto xl:max-h-[34rem] xl:min-h-[21rem] xl:flex-1" />
           <!-- Mirrors the loaded row's box (below xl) so anchor scrolling doesn't shift when data lands -->
           <div class="mt-5 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between xl:hidden">
             <div>
@@ -61,17 +66,17 @@ interface Step {
             </div>
           </div>
         } @else if (featured(); as car) {
-          <div class="relative animate-[rise_1.1s_var(--ease-drive)_240ms_both]">
+          <div class="relative animate-[rise_1.1s_var(--ease-drive)_240ms_both] xl:flex xl:max-h-[34rem] xl:min-h-[21rem] xl:flex-1 xl:flex-col">
             <a
               [routerLink]="['/cars', car.id]"
-              class="group block rounded-media focus-visible:outline-offset-4"
+              class="group block rounded-media focus-visible:outline-offset-4 xl:flex xl:flex-1 xl:flex-col"
               [attr.aria-label]="'Reserve the ' + car.brand + ' ' + car.model"
             >
               <ui-car-visual
                 [car]="car"
                 [eager]="true"
                 framing="hero"
-                class="aspect-[4/3] rounded-media sm:aspect-[5/2] xl:aspect-[12/5]"
+                class="aspect-[4/3] rounded-media sm:aspect-[5/2] xl:aspect-auto xl:flex-1"
               />
             </a>
             <!-- Clicks fall through to the plate link; only Reserve takes its own -->
