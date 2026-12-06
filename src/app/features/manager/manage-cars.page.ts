@@ -55,11 +55,12 @@ import { CarFormDialog } from './car-form-dialog';
               <tr class="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 border-b border-line py-5 md:table-row md:py-0">
                 <td class="md:py-4 md:pr-6">
                   <a class="flex items-center gap-4 font-semibold hover:underline" [routerLink]="['/cars', c.id]">
-                    <ui-car-visual [car]="c" class="hidden aspect-[16/10] w-20 shrink-0 rounded-control border border-line sm:block" />
+                    <ui-car-visual [car]="c" class="aspect-[16/10] w-16 shrink-0 rounded-control border border-line md:w-20" />
                     {{ c.brand }} {{ c.model }}
                   </a>
                 </td>
-                <td class="col-start-1 text-sm text-fog md:py-5 md:pr-6 md:text-base md:text-chalk/90">{{ c.type | carType }}</td>
+                <!-- On phones, indented under the name: thumbnail w-16 + gap-4 -->
+                <td class="col-start-1 pl-20 text-sm text-fog md:py-5 md:pr-6 md:pl-0 md:text-base md:text-chalk/90">{{ c.type | carType }}</td>
                 <td class="col-start-2 row-start-1 text-right tabular-nums md:py-5 md:pr-6">{{ c.dailyFee | usd }}</td>
                 <td class="col-start-2 row-start-2 text-right text-sm tabular-nums md:py-5 md:pr-6 md:text-base">
                   <span [class.text-stop]="c.inventory === 0">{{ c.inventory }}<span class="md:hidden"> in stock</span></span>
