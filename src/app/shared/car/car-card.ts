@@ -4,17 +4,18 @@ import { CarResponseDto } from '../../core/models';
 import { CarTypePipe } from '../pipes/car-type.pipe';
 import { UsdPipe } from '../pipes/usd.pipe';
 import { Skeleton } from '../ui/skeleton';
+import { Availability } from './availability';
 import { CarVisual } from './car-visual';
 
 @Component({
   selector: 'ui-car-card',
-  imports: [RouterLink, CarVisual, UsdPipe, CarTypePipe],
+  imports: [RouterLink, CarVisual, Availability, UsdPipe, CarTypePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
   template: `
     <a
       [routerLink]="['/cars', car().id]"
-      class="group block rounded-media focus-visible:outline-offset-4"
+      class="group block rounded-media transition-transform duration-300 ease-drive hover:-translate-y-0.5 focus-visible:outline-offset-4 motion-reduce:hover:translate-y-0"
     >
       <ui-car-visual
         [car]="car()"
@@ -31,13 +32,9 @@ import { CarVisual } from './car-visual';
           <span class="block text-xs text-fog">per day</span>
         </p>
       </div>
-      <p class="mt-3 text-sm text-fog">
-        {{ car().type | carType }},
-        @if (car().inventory > 0) {
-          <span class="text-chalk/80">{{ car().inventory }} available</span>
-        } @else {
-          <span class="text-stop">fully booked</span>
-        }
+      <p class="mt-3 flex items-center gap-3 text-sm text-fog">
+        <span>{{ car().type | carType }}</span>
+        <ui-availability [count]="car().inventory" />
       </p>
     </a>
   `,
