@@ -1,0 +1,193 @@
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
+import { CarApiService } from '../../core/api/car-api.service';
+import { CarResponseDto } from '../../core/models';
+import { CarCard, CarCardSkeleton } from '../../shared/car/car-card';
+import { CarVisual } from '../../shared/car/car-visual';
+import { CarTypePipe } from '../../shared/pipes/car-type.pipe';
+import { UsdPipe } from '../../shared/pipes/usd.pipe';
+import { Button, EmptyState, ErrorBanner, Skeleton } from '../../shared/ui';
+
+interface Step {
+  title: string;
+  text: string;
+}
+
+@Component({
+  selector: 'app-home-page',
+  imports: [
+    RouterLink,
+    Button,
+    EmptyState,
+    ErrorBanner,
+    Skeleton,
+    CarCard,
+    CarCardSkeleton,
+    CarVisual,
+    UsdPipe,
+    CarTypePipe,
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <!-- Hero -->
+    <section class="page-max page-x pt-12 md:pt-20">
+      <div class="grid gap-10 lg:grid-cols-12 lg:items-end">
+        <h1 class="animate-rise text-display lg:col-span-7">Drive it today.</h1>
+        <div class="animate-rise [animation-delay:120ms] lg:col-span-5 lg:pb-2">
+          <p class="max-w-md text-lg text-fog">
+            Pick a car, choose the day you’ll bring it back, and pay online. Rentals start the day you book and are
+            charged by the day.
+          </p>
+          <div class="mt-8 flex flex-wrap gap-3">
+            <a uiButton size="lg" routerLink="/cars">Browse the fleet</a>
+            <a uiButton size="lg" variant="ghost" routerLink="/" fragment="how-it-works">How it works</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-12 md:mt-16">
+        @if (cars.isLoading()) {
+          <ui-skeleton class="aspect-[4/3] !rounded-media sm:aspect-[5/2]" />
+          <!-- Mirrors the loaded row's box so anchor scrolling doesn't shift when data lands -->
+          <div class="mt-6 flex flex-col gap-6 border-b border-line pb-10 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <ui-skeleton class="my-1 h-[1.1rem] w-40" />
+              <ui-skeleton class="mt-2 h-[1.4rem] w-64 sm:h-[1.7rem] lg:h-[2.05rem]" />
+            </div>
+            <div class="flex items-center gap-6">
+              <ui-skeleton class="h-[2.95rem] w-24 lg:h-[3.3rem]" />
+              <ui-skeleton class="h-11 w-28" />
+            </div>
+          </div>
+        } @else if (featured(); as car) {
+          <a
+            [routerLink]="['/cars', car.id]"
+            class="group block rounded-media focus-visible:outline-offset-4"
+            [attr.aria-label]="'Reserve the ' + car.brand + ' ' + car.model"
+          >
+            <ui-car-visual
+              [car]="car"
+              [eager]="true"
+              framing="hero"
+              class="aspect-[4/3] animate-[rise_1.1s_var(--ease-drive)_240ms_both] rounded-media border border-line sm:aspect-[5/2]"
+            />
+          </a>
+          <div class="mt-6 flex flex-col gap-6 border-b border-line pb-10 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p class="text-fog">Available today, {{ car.type | carType }}</p>
+              <p class="mt-1 font-display text-title">{{ car.brand }} {{ car.model }}</p>
+            </div>
+            <div class="flex items-center gap-6">
+              <p class="sm:text-right">
+                <span class="font-display text-title text-signal">{{ car.dailyFee | usd }}</span>
+                <span class="block text-sm text-fog">per day</span>
+              </p>
+              <a uiButton [routerLink]="['/cars', car.id]">Reserve</a>
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section id="how-it-works" class="page-max page-x scroll-mt-24 py-24 md:py-32">
+      <h2 class="max-w-2xl text-headline">Four steps from browsing to driving</h2>
+      <ol class="mt-14 grid gap-px overflow-hidden rounded-media border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+        @for (step of steps; track step.title; let i = $index) {
+          <li class="flex flex-col bg-asphalt p-7 md:p-8">
+            <span class="font-display text-4xl text-signal tabular-nums" aria-hidden="true">{{ i + 1 }}</span>
+            <h3 class="mt-5 text-xl md:mt-10">{{ step.title }}</h3>
+            <p class="mt-3 text-fog">{{ step.text }}</p>
+          </li>
+        }
+      </ol>
+    </section>
+
+    <!-- Available cars -->
+    <section class="page-max page-x pb-24 md:pb-32">
+      <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+        <h2 class="text-headline">Available now</h2>
+        @if (cars.hasValue() && allCars().length > 0) {
+          <a routerLink="/cars" class="ui-link text-fog hover:text-chalk">See all {{ allCars().length }} cars in the fleet</a>
+        }
+      </div>
+
+      <div class="mt-12">
+        @if (cars.isLoading()) {
+          <div class="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+            @for (i of placeholders; track i) {
+              <ui-car-card-skeleton />
+            }
+          </div>
+        } @else if (cars.error()) {
+          <ui-error-banner
+            title="Couldn’t load the fleet"
+            [error]="cars.error()"
+            retryLabel="Try again"
+            (retry)="cars.reload()"
+          />
+        } @else if (available().length === 0) {
+          <ui-empty-state
+            title="Every car is out right now"
+            message="Cars come back as soon as drivers return them. The full fleet shows every car with its daily price."
+          >
+            <a uiButton variant="secondary" routerLink="/cars">View the fleet</a>
+          </ui-empty-state>
+        } @else {
+          <div class="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+            @for (car of available(); track car.id) {
+              <ui-car-card [car]="car" />
+            }
+          </div>
+        }
+      </div>
+    </section>
+  `,
+})
+export class HomePage {
+  private readonly carApi = inject(CarApiService);
+
+  protected readonly placeholders = [1, 2, 3];
+
+  /** The API has no filters, so one sorted page covers the whole fleet. */
+  protected readonly cars = rxResource({
+    stream: () => this.carApi.list({ size: 200, sort: 'dailyFee,asc' }),
+  });
+
+  protected readonly allCars = computed<CarResponseDto[]>(() =>
+    this.cars.hasValue() ? this.cars.value().content : [],
+  );
+
+  protected readonly available = computed(() =>
+    this.allCars()
+      .filter((c) => c.inventory > 0)
+      .slice(0, 6),
+  );
+
+  /** Hero: the most premium car that can still be booked today. */
+  protected readonly featured = computed(() =>
+    this.allCars()
+      .filter((c) => c.inventory > 0)
+      .reduce<CarResponseDto | null>((top, c) => (!top || c.dailyFee > top.dailyFee ? c : top), null),
+  );
+
+  protected readonly steps: Step[] = [
+    {
+      title: 'Choose a car',
+      text: 'Browse the fleet by body type and daily price. Every listing shows how many are free right now.',
+    },
+    {
+      title: 'Pick a return date',
+      text: 'Your rental starts today. Choose the day you’ll bring the car back and see the total before you book.',
+    },
+    {
+      title: 'Pay online',
+      text: 'Pay for the whole rental up front by card through Stripe. Your checkout link stays valid for 24 hours.',
+    },
+    {
+      title: 'Drive and return',
+      text: 'Return the car from your account when you’re done. Late days are charged at twice the daily rate.',
+    },
+  ];
+}
